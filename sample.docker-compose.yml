@@ -23,6 +23,7 @@ services:
       - traefik.http.routers.gitlab-sec.middlewares=sts@file
       - traefik.http.routers.gitlab-sec.tls.certresolver=${GL_CERTRESOLVER_NAME}
     environment:
+      GITLAB_DISABLE_OPENSSH: 'true'
       GITLAB_OMNIBUS_CONFIG: |
         ## GitLab URL
         external_url 'https://gitlab.${GL_DOMAIN}'

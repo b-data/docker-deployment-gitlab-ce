@@ -1,12 +1,12 @@
 services:
   gitlab:
-    image: gitlab/gitlab-ce
+    image: gitlab/gitlab-ce:latest
     restart: always
     networks:
       - vcs
       - webproxy
     ports:
-      - "${GITLAB_SHELL_SSH_PORT:-10022}:22"
+      - "${GITLAB_SHELL_SSH_PORT:-10022}:2222"
     volumes:
       - ${GL_HOME:-.}/gitlab/config:/etc/gitlab
       - ${GL_HOME:-.}/gitlab/logs:/var/log/gitlab
@@ -23,6 +23,7 @@ services:
       - traefik.http.routers.gitlab-sec.middlewares=sts@file
       - traefik.http.routers.gitlab-sec.tls.certresolver=${GL_CERTRESOLVER_NAME}
     environment:
+      GITLAB_DISABLE_OPENSSH: 'true'
       GITLAB_OMNIBUS_CONFIG: |
         ## GitLab URL
         external_url 'https://gitlab.${GL_DOMAIN}'
@@ -53,7 +54,7 @@ services:
         #gitlab_rails['incoming_email_port'] = 993
         #gitlab_rails['incoming_email_ssl'] = true
         #gitlab_rails['incoming_email_start_tls'] = false
-        #### Incoming Mailbox Settings
+        #### Incoming Mailbox Settings (via `mail_room`)
         #gitlab_rails['incoming_email_mailbox_name'] = "inbox"
         #gitlab_rails['incoming_email_idle_timeout'] = 60
 
@@ -87,14 +88,18 @@ services:
           'enabled' => true,
         }
 
+        ## gitlab-sshd
+        gitlab_sshd['enable'] = true
+        gitlab_sshd['listen_address'] = '[::]:2222'
+
         ## GitLab PostgreSQL
         postgresql['shared_buffers'] = "256MB"
 
         ## GitLab NGINX
-        #nginx['listen_addresses'] = ['0.0.0.0', '[::]']
-        nginx['listen_port'] = 80
-        nginx['listen_https'] = false
-        nginx['proxy_set_headers'] = {
+        #gitlab_rails['nginx']['listen_addresses'] = ['0.0.0.0', '[::]']
+        gitlab_rails['nginx']['listen_port'] = 80
+        gitlab_rails['nginx']['listen_https'] = false
+        gitlab_rails['nginx']['proxy_set_headers'] = {
           "Host" => "$$http_host_with_default",
           "X-Real-IP" => "$$remote_addr",
           "X-Forwarded-For" => "$$proxy_add_x_forwarded_for",
@@ -108,11 +113,11 @@ services:
         }
 
         ## Container Registry NGINX
-        registry_nginx['enable'] = true
-        #registry_nginx['listen_addresses'] = ['*', '[::]']
-        registry_nginx['listen_port'] = 80
-        registry_nginx['listen_https'] = false
-        registry_nginx['proxy_set_headers'] = {
+        registry['nginx']['enable'] = true
+        #registry['nginx']['listen_addresses'] = ['*', '[::]']
+        registry['nginx']['listen_port'] = 80
+        registry['nginx']['listen_https'] = false
+        registry['nginx']['proxy_set_headers'] = {
           "Host" => "$$http_host",
           "X-Real-IP" => "$$remote_addr",
           "X-Forwarded-For" => "$$proxy_add_x_forwarded_for",
@@ -121,7 +126,7 @@ services:
         }
 
   gitlab-runner:
-    image: gitlab/gitlab-runner
+    image: gitlab/gitlab-runner:latest
     restart: always
     networks:
       - vcs

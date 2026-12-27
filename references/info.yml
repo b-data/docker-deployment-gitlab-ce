@@ -1,4 +1,4 @@
 sources:
   - file_name: gitlab.rb.template
-    url: https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template
-    date: 2024-08-19
+    url: https://gitlab.com/gitlab-org/omnibus-gitlab/-/raw/master/files/gitlab-config-template/gitlab.rb.template
+    date: 2026-12-26

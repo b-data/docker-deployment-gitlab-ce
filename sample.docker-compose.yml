@@ -6,7 +6,7 @@ services:
       - vcs
       - webproxy
     ports:
-      - "${GITLAB_SHELL_SSH_PORT:-10022}:22"
+      - "${GITLAB_SHELL_SSH_PORT:-10022}:2222"
     volumes:
       - ${GL_HOME:-.}/gitlab/config:/etc/gitlab
       - ${GL_HOME:-.}/gitlab/logs:/var/log/gitlab
@@ -86,6 +86,10 @@ services:
         registry['database'] = {
           'enabled' => true,
         }
+
+        ## gitlab-sshd
+        gitlab_sshd['enable'] = true
+        gitlab_sshd['listen_address'] = '[::]:2222'
 
         ## GitLab PostgreSQL
         postgresql['shared_buffers'] = "256MB"
